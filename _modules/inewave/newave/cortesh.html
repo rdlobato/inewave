@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="pt-BR" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>inewave.newave.cortesh &mdash; documentação inewave 0.0.96</title>
+      <link rel="stylesheet" href="../../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/sg_gallery.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/sg_gallery-binder.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/sg_gallery-dataframe.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/sg_gallery-rendered-html.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js"></script>
+        <script src="../../../_static/doctools.js"></script>
+        <script src="../../../_static/sphinx_highlight.js"></script>
+        <script src="../../../_static/translations.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Índice" href="../../../genindex.html" />
+    <link rel="search" title="Buscar" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            inewave
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Pesquisar documentos" aria-label="Pesquisar documentos" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navegação">
+              <p class="caption" role="heading"><span class="caption-text">Apresentação</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Instalação</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">NEWAVE</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/newave/index.html">Referência</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">NWLISTCF</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/nwlistcf/index.html">Referência</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">NWLISTOP</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/nwlistop/index.html">Referência</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Exemplos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../examples/index.html">Exemplos</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu de navegação móvel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">inewave</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Navegação da página">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Código do módulo</a></li>
+      <li class="breadcrumb-item active">inewave.newave.cortesh</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Código fonte para inewave.newave.cortesh</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span> <span class="nn">cfinterface.files.sectionfile</span> <span class="kn">import</span> <span class="n">SectionFile</span>
+<span class="kn">from</span> <span class="nn">inewave.newave.modelos.cortesh</span> <span class="kn">import</span> <span class="n">SecaoDadosCortesh</span>
+
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>  <span class="c1"># type: ignore</span>
+<span class="kn">from</span> <span class="nn">typing</span> <span class="kn">import</span> <span class="n">TypeVar</span>
+
+<span class="c1"># Para compatibilidade - até versão 1.0.0</span>
+<span class="kn">from</span> <span class="nn">os.path</span> <span class="kn">import</span> <span class="n">join</span>
+<span class="kn">import</span> <span class="nn">warnings</span>
+
+
+<div class="viewcode-block" id="Cortesh"><a class="viewcode-back" href="../../../reference/newave/arquivos/cortesh.html#inewave.newave.cortesh.Cortesh">[documentos]</a><span class="k">class</span> <span class="nc">Cortesh</span><span class="p">(</span><span class="n">SectionFile</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Armazena os dados de saída do NEWAVE referentes ao</span>
+<span class="sd">    cabeçalho dos cortes de Benders.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">&quot;T&quot;</span><span class="p">)</span>
+
+    <span class="n">SECTIONS</span> <span class="o">=</span> <span class="p">[</span><span class="n">SecaoDadosCortesh</span><span class="p">]</span>
+    <span class="n">STORAGE</span> <span class="o">=</span> <span class="s2">&quot;BINARY&quot;</span>
+
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="o">=...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">le_arquivo</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span> <span class="n">diretorio</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">nome_arquivo</span><span class="o">=</span><span class="s2">&quot;cortesh.dat&quot;</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;Cortesh&quot;</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">&quot;O método le_arquivo(diretorio, nome_arquivo) será descontinuado&quot;</span>
+            <span class="o">+</span> <span class="s2">&quot; na versão 1.0.0 - use o método read(caminho_arquivo)&quot;</span>
+        <span class="p">)</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">join</span><span class="p">(</span><span class="n">diretorio</span><span class="p">,</span> <span class="n">nome_arquivo</span><span class="p">))</span>
+
+    <span class="k">def</span> <span class="nf">escreve_arquivo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">diretorio</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">nome_arquivo</span><span class="o">=</span><span class="s2">&quot;cortesh.dat&quot;</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">&quot;O método escreve_arquivo(diretorio, nome_arquivo) será&quot;</span>
+            <span class="o">+</span> <span class="s2">&quot; descontinuado na versão 1.0.0 -&quot;</span>
+            <span class="o">+</span> <span class="s2">&quot; use o método write(caminho_arquivo)&quot;</span>
+        <span class="p">)</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">join</span><span class="p">(</span><span class="n">diretorio</span><span class="p">,</span> <span class="n">nome_arquivo</span><span class="p">))</span>
+
+    <span class="k">def</span> <span class="nf">__obtem_dados</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SecaoDadosCortesh</span><span class="p">:</span>
+        <span class="n">dados</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">of_type</span><span class="p">(</span><span class="n">SecaoDadosCortesh</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="n">dados</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">versao_newave</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A versão do NEWAVE como um número inteiro (ex. 280000).</span>
+
+<span class="sd">        :return: A versão do NEWAVE</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">versao_newave</span>
+
+    <span class="nd">@versao_newave</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">versao_newave</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">versao_newave</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">tamanho_corte</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O tamanho (em bytes) do registro que contém os coeficientes</span>
+<span class="sd">        de um corte.</span>
+
+<span class="sd">        :return: O tamanho do corte</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">tamanho_corte</span>
+
+    <span class="nd">@tamanho_corte</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">tamanho_corte</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">tamanho_corte</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">tamanho_estado</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O tamanho (em bytes) do registro que contém um estado</span>
+<span class="sd">        visitado durante o cálculo da política.</span>
+
+<span class="sd">        :return: O tamanho do estado</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">tamanho_estado</span>
+
+    <span class="nd">@tamanho_estado</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">tamanho_estado</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">tamanho_estado</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">numero_rees</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O número de REEs existentes no caso</span>
+
+<span class="sd">        :return: O número de REEs</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_rees</span>
+
+    <span class="nd">@numero_rees</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">numero_rees</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_rees</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">numero_estagios_pre</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O número de estágios no período pré-estudo.</span>
+
+<span class="sd">        :return: O número de estágios do período pré</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_estagios_pre</span>
+
+    <span class="nd">@numero_estagios_pre</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">numero_estagios_pre</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_estagios_pre</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">numero_estagios_estudo</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O número de estágios no período de estudo.</span>
+
+<span class="sd">        :return: O número de estágios do período de estudo.</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_estagios_estudo</span>
+
+    <span class="nd">@numero_estagios_estudo</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">numero_estagios_estudo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_estagios_estudo</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">numero_estagios_pos</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O número de estágios no período pós estudo.</span>
+
+<span class="sd">        :return: O número de estágios do período pós</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_estagios_pos</span>
+
+    <span class="nd">@numero_estagios_pos</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">numero_estagios_pos</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_estagios_pos</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">numero_estagios_ano</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O número de estágios existentes ao longo de</span>
+<span class="sd">        um ano.</span>
+
+<span class="sd">        :return: O número de estágios por ano</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_estagios_ano</span>
+
+    <span class="nd">@numero_estagios_ano</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">numero_estagios_ano</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_estagios_ano</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">numero_configuracoes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O número de configurações do sistema existentes no caso</span>
+
+<span class="sd">        :return: O número de configurações</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_configuracoes</span>
+
+    <span class="nd">@numero_configuracoes</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">numero_configuracoes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_configuracoes</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">numero_forwards</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O número de séries forward utilizadas no cálculo</span>
+<span class="sd">        da política.</span>
+
+<span class="sd">        :return: O número de séries</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_forwards</span>
+
+    <span class="nd">@numero_forwards</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">numero_forwards</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_forwards</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">numero_patamares</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O número de patamares de carga.</span>
+
+<span class="sd">        :return: O número de patamares</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_patamares</span>
+
+    <span class="nd">@numero_patamares</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">numero_patamares</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_patamares</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">ano_inicio_estudo</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O ano de início do período de estudo.</span>
+
+<span class="sd">        :return: O ano de início</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">ano_inicio_estudo</span>
+
+    <span class="nd">@ano_inicio_estudo</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">ano_inicio_estudo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">ano_inicio_estudo</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">mes_inicio_estudo</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O mês de início do período de estudo. Considera a contagem</span>
+<span class="sd">        sempre desde o Janeiro do primeiro ano.</span>
+
+<span class="sd">        :return: O índice do mês de início.</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">mes_inicio_estudo</span>
+
+    <span class="nd">@mes_inicio_estudo</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">mes_inicio_estudo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">mes_inicio_estudo</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">lag_maximo_gnl</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O lag máximo para decisão do despacho antecipado</span>
+<span class="sd">        das usinas térmicas GNL que é considerado.</span>
+
+<span class="sd">        :return: O lag máximo em número de meses</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">lag_maximo_gnl</span>
+
+    <span class="nd">@lag_maximo_gnl</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">lag_maximo_gnl</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">lag_maximo_gnl</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">numero_submercados</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Número de total de submercados, considerando apenas</span>
+<span class="sd">        mercados não-fictícios.</span>
+
+<span class="sd">        :return: O número de submercados</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_submercados</span>
+
+    <span class="nd">@numero_submercados</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">numero_submercados</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_submercados</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">numero_total_submercados</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Número de total de submercados, considerando mercados</span>
+<span class="sd">        fictícios e não-fictícios.</span>
+
+<span class="sd">        :return: O número de submercados</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_total_submercados</span>
+
+    <span class="nd">@numero_total_submercados</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">numero_total_submercados</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_total_submercados</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">mes_agregacao</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O mês em que se inicia a agregação em REEs em casos</span>
+<span class="sd">        híbridos. Considera a contagem sempre a partir de janeiro</span>
+<span class="sd">        do primeiro ano, mesmo se o período de estudo</span>
+<span class="sd">        se iniciar em outro mês.</span>
+
+<span class="sd">        :return: O mês</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">mes_agregacao</span>
+
+    <span class="nd">@mes_agregacao</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">mes_agregacao</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">mes_agregacao</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">numero_maximo_uhes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Número máximo de UHEs existentes em algum estágio</span>
+<span class="sd">        do caso.</span>
+
+<span class="sd">        :return: O número de UHEs.</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_maximo_uhes</span>
+
+    <span class="nd">@numero_maximo_uhes</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">numero_maximo_uhes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">numero_maximo_uhes</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">considera_afluencia_anual</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Flag para indicação se é utilizado o modelo PAR(p)-A</span>
+<span class="sd">        para geração de cenários.</span>
+
+<span class="sd">        :return: O valor do flag</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">considera_afluencia_anual</span>
+
+    <span class="nd">@considera_afluencia_anual</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">considera_afluencia_anual</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">considera_afluencia_anual</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">tipo_agregacao_caso</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Flag para indicação do tipo de agregação do caso,</span>
+<span class="sd">        entre agregado, híbrido ou totalmente individualizado.</span>
+
+<span class="sd">        :return: O valor do flag</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">tipo_agregacao_caso</span>
+
+    <span class="nd">@tipo_agregacao_caso</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">tipo_agregacao_caso</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">tipo_agregacao_caso</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">estagio_individualizado_inicial</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O índice do estágio em que se inicia a simulação</span>
+<span class="sd">        individualizada em UHE.</span>
+
+<span class="sd">        :return: O índice do estágio</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">estagio_individualizado_inicial</span>
+
+    <span class="nd">@estagio_individualizado_inicial</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">estagio_individualizado_inicial</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">estagio_individualizado_inicial</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">estagio_individualizado_final</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O índice do estágio em que termina a simulação</span>
+<span class="sd">        individualizada em UHE.</span>
+
+<span class="sd">        :return: O índice do estágio</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">estagio_individualizado_final</span>
+
+    <span class="nd">@estagio_individualizado_final</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">estagio_individualizado_final</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">estagio_individualizado_final</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">tamanho_registro_individualizado</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O tamanho (em número de bytes) de um registro de</span>
+<span class="sd">        corte para estágio individualizado.</span>
+
+<span class="sd">        :return: O tamanho (em bytes)</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">tamanho_registro_individualizado</span>
+
+    <span class="nd">@tamanho_registro_individualizado</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">tamanho_registro_individualizado</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">tamanho_registro_individualizado</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">estagio_agregado_inicial</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O índice do estágio em que se inicia a simulação</span>
+<span class="sd">        agregada em REE.</span>
+
+<span class="sd">        :return: O índice do estágio</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">estagio_agregado_inicial</span>
+
+    <span class="nd">@estagio_agregado_inicial</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">estagio_agregado_inicial</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">estagio_agregado_inicial</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">estagio_agregado_final</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O índice do estágio em que termina a simulação</span>
+<span class="sd">        agregada em REE.</span>
+
+<span class="sd">        :return: O índice do estágio</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">estagio_agregado_final</span>
+
+    <span class="nd">@estagio_agregado_final</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">estagio_agregado_final</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">estagio_agregado_final</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">tamanho_registro_agregado</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        O tamanho (em número de bytes) de um registro de</span>
+<span class="sd">        corte para estágio agregado.</span>
+
+<span class="sd">        :return: O tamanho (em bytes)</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">tamanho_registro_agregado</span>
+
+    <span class="nd">@tamanho_registro_agregado</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">tamanho_registro_agregado</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">tamanho_registro_agregado</span> <span class="o">=</span> <span class="n">v</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">ultimo_registro_cortes_estagio</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Retorna os dados dos índices do último registro</span>
+<span class="sd">        de cortes para cada estágio, para leitura do</span>
+<span class="sd">        arquivo `cortes.dat`.</span>
+
+<span class="sd">        - tipo_estagio [pre, estudo, pos] (`str`)</span>
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - indice_ultimo_corte (`int`)</span>
+
+<span class="sd">        :return: Os dados dos índices dos cortes em uma tabela.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">ultimo_registro_cortes_estagio</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">dados_submercados</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Retorna os dados dos submercados e do número</span>
+<span class="sd">        de REEs por submercados</span>
+
+<span class="sd">        - codigo_submercado (`int`)</span>
+<span class="sd">        - nome_submercado (`str`)</span>
+<span class="sd">        - numero_rees_submercado (`int`)</span>
+
+<span class="sd">        :return: Os dados dos submercados em uma tabela.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">dados_submercados</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">dados_uhes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Retorna os dados das UHEs existentes no</span>
+<span class="sd">        estudo realizado.</span>
+
+<span class="sd">        - codigo_usina (`int`)</span>
+<span class="sd">        - indice_usina (`int`)</span>
+<span class="sd">        - posto (`int`)</span>
+<span class="sd">        - ficticia (`int`)</span>
+<span class="sd">        - codigo_submercado (`int`)</span>
+<span class="sd">        - mes_agregacao (`int`)</span>
+<span class="sd">        - codigo_interno_ree (`int`)</span>
+<span class="sd">        - nome_ree (`str`)</span>
+<span class="sd">        - codigo_submercado (`int`)</span>
+<span class="sd">        - nome_submercado (`str`)</span>
+
+<span class="sd">        :return: Os dados das UHEs em uma tabela.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__obtem_dados</span><span class="p">()</span><span class="o">.</span><span class="n">dados_uhes</span></div>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, Rogerio Alves.</p>
+  </div>
+
+  Compilado com <a href="https://www.sphinx-doc.org/">Sphinx</a> usando um
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornecido por <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

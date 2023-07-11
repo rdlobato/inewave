@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="pt-BR" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>inewave.newave.forward &mdash; documentação inewave 0.0.96</title>
+      <link rel="stylesheet" href="../../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/sg_gallery.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/sg_gallery-binder.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/sg_gallery-dataframe.css" type="text/css" />
+      <link rel="stylesheet" href="../../../_static/sg_gallery-rendered-html.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js"></script>
+        <script src="../../../_static/doctools.js"></script>
+        <script src="../../../_static/sphinx_highlight.js"></script>
+        <script src="../../../_static/translations.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Índice" href="../../../genindex.html" />
+    <link rel="search" title="Buscar" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            inewave
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Pesquisar documentos" aria-label="Pesquisar documentos" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navegação">
+              <p class="caption" role="heading"><span class="caption-text">Apresentação</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Instalação</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">NEWAVE</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/newave/index.html">Referência</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">NWLISTCF</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/nwlistcf/index.html">Referência</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">NWLISTOP</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/nwlistop/index.html">Referência</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Exemplos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../examples/index.html">Exemplos</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu de navegação móvel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">inewave</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Navegação da página">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Código do módulo</a></li>
+      <li class="breadcrumb-item active">inewave.newave.forward</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Código fonte para inewave.newave.forward</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span> <span class="nn">cfinterface.files.sectionfile</span> <span class="kn">import</span> <span class="n">SectionFile</span>
+<span class="kn">from</span> <span class="nn">inewave.newave.modelos.forward</span> <span class="kn">import</span> <span class="n">VariavelOperacao</span><span class="p">,</span> <span class="n">SecaoDadosForward</span>
+
+
+<span class="kn">from</span> <span class="nn">typing</span> <span class="kn">import</span> <span class="n">TypeVar</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">List</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>  <span class="c1"># type: ignore</span>
+
+<span class="c1"># Para compatibilidade - até versão 1.0.0</span>
+<span class="kn">from</span> <span class="nn">os.path</span> <span class="kn">import</span> <span class="n">join</span>
+<span class="kn">import</span> <span class="nn">warnings</span>
+
+
+<div class="viewcode-block" id="Forward"><a class="viewcode-back" href="../../../reference/newave/arquivos/forward.html#inewave.newave.forward.Forward">[documentos]</a><span class="k">class</span> <span class="nc">Forward</span><span class="p">(</span><span class="n">SectionFile</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Armazena os dados de saída do NEWAVE referentes às simulações</span>
+<span class="sd">    forward.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">&quot;T&quot;</span><span class="p">)</span>
+
+    <span class="n">SECTIONS</span> <span class="o">=</span> <span class="p">[</span><span class="n">SecaoDadosForward</span><span class="p">]</span>
+    <span class="n">STORAGE</span> <span class="o">=</span> <span class="s2">&quot;BINARY&quot;</span>
+
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="o">=...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Forward.read"><a class="viewcode-back" href="../../../reference/newave/arquivos/forward.html#inewave.newave.forward.Forward.read">[documentos]</a>    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">read</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">content</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">],</span>
+        <span class="n">tamanho_registro</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">41264</span><span class="p">,</span>
+        <span class="n">numero_estagios</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">60</span><span class="p">,</span>
+        <span class="n">numero_forwards</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">200</span><span class="p">,</span>
+        <span class="n">numero_patamares_carga</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
+        <span class="n">numero_patamares_deficit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">numero_agrupamentos_intercambio</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">numero_classes_termicas_submercados</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[],</span>
+        <span class="n">lag_maximo_usinas_gnl</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
+        <span class="n">nomes_submercados</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;SUDESTE&quot;</span><span class="p">,</span> <span class="s2">&quot;SUL&quot;</span><span class="p">,</span> <span class="s2">&quot;NORDESTE&quot;</span><span class="p">,</span> <span class="s2">&quot;NORTE&quot;</span><span class="p">],</span>
+        <span class="n">nomes_submercados_totais</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="s2">&quot;SUDESTE&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;SUL&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;NORDESTE&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;NORTE&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;NOFICT1&quot;</span><span class="p">,</span>
+        <span class="p">],</span>
+        <span class="n">nomes_rees</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="s2">&quot;SUDESTE&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;MADEIRA&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;TPIRES&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;ITAIPU&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;PARANA&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;PRNPANEMA&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;SUL&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;IGUACU&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;NORDESTE&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;NORTE&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;BMONTE&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;MAN-AP&quot;</span><span class="p">,</span>
+        <span class="p">],</span>
+        <span class="n">nomes_classes_termicas</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[],</span>
+        <span class="n">nomes_usinas_hidreletricas</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[],</span>
+        <span class="n">nomes_parques_eolicos_equivalentes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[],</span>
+        <span class="n">nomes_estacoes_bombeamento</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[],</span>
+        <span class="o">*</span><span class="n">args</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;Forward&quot;</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">read</span><span class="p">(</span>
+            <span class="n">content</span><span class="p">,</span>
+            <span class="n">tamanho_registro</span><span class="o">=</span><span class="n">tamanho_registro</span><span class="p">,</span>
+            <span class="n">numero_estagios</span><span class="o">=</span><span class="n">numero_estagios</span><span class="p">,</span>
+            <span class="n">numero_forwards</span><span class="o">=</span><span class="n">numero_forwards</span><span class="p">,</span>
+            <span class="n">numero_patamares_carga</span><span class="o">=</span><span class="n">numero_patamares_carga</span><span class="p">,</span>
+            <span class="n">numero_patamares_deficit</span><span class="o">=</span><span class="n">numero_patamares_deficit</span><span class="p">,</span>
+            <span class="n">numero_agrupamentos_intercambio</span><span class="o">=</span><span class="n">numero_agrupamentos_intercambio</span><span class="p">,</span>
+            <span class="n">numero_classes_termicas_submercados</span><span class="o">=</span><span class="n">numero_classes_termicas_submercados</span><span class="p">,</span>
+            <span class="n">lag_maximo_usinas_gnl</span><span class="o">=</span><span class="n">lag_maximo_usinas_gnl</span><span class="p">,</span>
+            <span class="n">nomes_submercados</span><span class="o">=</span><span class="n">nomes_submercados</span><span class="p">,</span>
+            <span class="n">nomes_submercados_totais</span><span class="o">=</span><span class="n">nomes_submercados_totais</span><span class="p">,</span>
+            <span class="n">nomes_rees</span><span class="o">=</span><span class="n">nomes_rees</span><span class="p">,</span>
+            <span class="n">nomes_classes_termicas</span><span class="o">=</span><span class="n">nomes_classes_termicas</span><span class="p">,</span>
+            <span class="n">nomes_usinas_hidreletricas</span><span class="o">=</span><span class="n">nomes_usinas_hidreletricas</span><span class="p">,</span>
+            <span class="n">nomes_parques_eolicos_equivalentes</span><span class="o">=</span><span class="n">nomes_parques_eolicos_equivalentes</span><span class="p">,</span>
+            <span class="n">nomes_estacoes_bombeamento</span><span class="o">=</span><span class="n">nomes_estacoes_bombeamento</span><span class="p">,</span>
+            <span class="o">*</span><span class="n">args</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">kwargs</span>
+        <span class="p">)</span></div>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">le_arquivo</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span> <span class="n">diretorio</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">nome_arquivo</span><span class="o">=</span><span class="s2">&quot;forward.dat&quot;</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;Forward&quot;</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">&quot;O método le_arquivo(diretorio, nome_arquivo) será descontinuado&quot;</span>
+            <span class="o">+</span> <span class="s2">&quot; na versão 1.0.0 - use o método read(caminho_arquivo)&quot;</span>
+        <span class="p">)</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">join</span><span class="p">(</span><span class="n">diretorio</span><span class="p">,</span> <span class="n">nome_arquivo</span><span class="p">))</span>
+
+    <span class="k">def</span> <span class="nf">escreve_arquivo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">diretorio</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">nome_arquivo</span><span class="o">=</span><span class="s2">&quot;forward.dat&quot;</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">&quot;O método escreve_arquivo(diretorio, nome_arquivo) será&quot;</span>
+            <span class="o">+</span> <span class="s2">&quot; descontinuado na versão 1.0.0 -&quot;</span>
+            <span class="o">+</span> <span class="s2">&quot; use o método write(caminho_arquivo)&quot;</span>
+        <span class="p">)</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">join</span><span class="p">(</span><span class="n">diretorio</span><span class="p">,</span> <span class="n">nome_arquivo</span><span class="p">))</span>
+
+    <span class="k">def</span> <span class="nf">__bloco_dados</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">SecaoDadosForward</span><span class="p">]:</span>
+        <span class="n">dados</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">of_type</span><span class="p">(</span><span class="n">SecaoDadosForward</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dados</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">dados</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">def</span> <span class="nf">__dados_variavel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">variavel</span><span class="p">:</span> <span class="n">VariavelOperacao</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+        <span class="n">dados</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__bloco_dados</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">dados</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">dados</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">variavel</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">dados</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="k">else</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">mercado_liquido</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores do mercado líquido de energia</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - submercado (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">MERCADO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_armazenada_absoluta_inicial</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores do EARM inicial do estágio</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_ARMAZENADA_ABSOLUTA_INICIAL</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_natural_afluente</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de ENA</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_ARMAZENADA_ABSOLUTA_INICIAL</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">geracao_hidraulica_controlavel</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de GH controlável</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">GERACAO_HIDRAULICA_CONTROLAVEL</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_vertida</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de energia vertida</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_VERTIDA</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_armazenada_absoluta_final</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores do EARM final do estágio</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_ARMAZENADA_ABSOLUTA_FINAL</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_natural_afluente_fio_bruta</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de ENA fio d&#39;água bruta</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_NATURAL_AFLUENTE_FIO_BRUTA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_evaporada</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de energia evaporada</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_EVAPORADA</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_enchimento_volume_morto</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de energia de enchimento de volume morto</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_ENCHIMENTO_VOLUME_MORTO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">geracao_termica</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de geração térmica</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">GERACAO_TERMICA</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">deficit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de déficit</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - submercado (`str`)</span>
+<span class="sd">        - patamarDeficit (`int`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">DEFICIT</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">valor_agua</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores da água (multiplicadores duais</span>
+<span class="sd">        da restrição de balanço hídrico) para cada série, em R$/MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VALOR_AGUA</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">custo_marginal_operacao</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os custos marginais de operação (multiplicadores duais</span>
+<span class="sd">        da restrição de balanço de demanda) para cada série, em R$/MWh.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - submercado (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">CUSTO_MARGINAL_OPERACAO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">geracao_hidraulica_fio_liquida</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de geração hidráulica fio líquida</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">GERACAO_HIDRAULICA_FIO_LIQUIDA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">perdas_geracao_hidraulica_fio</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de perdas na geração hidráulica fio</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">PERDAS_GERACAO_HIDRAULICA_FIO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">intercambio</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de intercâmbio</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - submercadoDe (`str`)</span>
+<span class="sd">        - submercadoPara (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">INTERCAMBIO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">excesso</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de excesso</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - submercado (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">EXCESSO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_natural_afluente_bruta</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de ENA bruta</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_NATURAL_AFLUENTE_BRUTA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_natural_afluente_controlavel_corrigida</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de ENA controlável corrigida</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_NATURAL_AFLUENTE_CONTROLAVEL_CORRIGIDA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">geracao_hidraulica_maxima</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de geração hidráulica máxima</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">GERACAO_HIDRAULICA_MAXIMA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_afluente_controlavel_desvio</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de energia afluente controlável</span>
+<span class="sd">        de desvio para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_AFLUENTE_CONTROLAVEL_DESVIO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_afluente_fio_desvio</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de energia afluente fio de desvio</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_AFLUENTE_FIO_DESVIO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">beneficio_intercambio</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de benefício de intercâmbio</span>
+<span class="sd">        para cada série, em R$/MWh.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - submercadoDe (`str`)</span>
+<span class="sd">        - submercadoPara (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">BENEFICIO_INTERCAMBIO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">fator_correcao_energia_natural_afluente_controlavel</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores dos fatores de correção para a</span>
+<span class="sd">        energia natural afluente controlável</span>
+<span class="sd">        para cada série, adimensionais.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">FATOR_CORRECAO_ENERGIA_NATURAL_AFLUENTE_CONTROLAVEL</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_curva_aversao</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação da curva de aversão</span>
+<span class="sd">        de volume mínimo operativo para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_CURVA_AVERSAO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">acionamento_curva_aversao</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com o acionamento da curva de aversão</span>
+<span class="sd">        de volume mínimo operativo para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ACIONAMENTO_CURVA_AVERSAO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">penalidade_curva_aversao</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com a penalidade por violação da curva de aversão</span>
+<span class="sd">        de volume mínimo operativo para cada série, em R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">PENALIDADE_CURVA_AVERSAO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">custo_operacao</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com o custo total de operação para cada série, em 10^3 * R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">CUSTO_OPERACAO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">custo_geracao_termica</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com o custo de geração térmica para cada série, em 10^3 * R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - submercado (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">CUSTO_GERACAO_TERMICA</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">beneficio_agrupamento_intercambio</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com o benefício do agrupamento dos intercâmbios</span>
+<span class="sd">        para cada série, em R$/MWh.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - agrupamentoIntercambio (`int`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">BENEFICIO_AGRUPAMENTO_INTERCAMBIO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">energia_natural_afluente_fio</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de ENA fio</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENERGIA_NATURAL_AFLUENTE_FIO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">beneficio_despacho_gnl</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com o benefício do despacho térmico GNL</span>
+<span class="sd">        para cada série, em R$/MWh.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - lag (`int`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - submercado (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">BENEFICIO_DESPACHO_GNL</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_geracao_hidraulica_minima</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação da geração hidráulica mínima</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_GERACAO_HIRAULICA_MINIMA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_energia_vazao_minima</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores da energia de vazão mínima</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_ENERGIA_VAZAO_MINIMA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">geracao_hidraulica_maxima_considerando_restricoes_eletricas</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores da geração hidráulica máxima considerando</span>
+<span class="sd">        restrições elétricas para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">GERACAO_HIDRAULICA_MAXIMA_CONSIDERANDO_RE</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">volume_armazenado_absoluto_final</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de volume armazenado por usina</span>
+<span class="sd">        para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VOLUME_ARMAZENADO_ABSOLUTO_FINAL</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">geracao_hidraulica_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de geração hidráulica por usina</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">GERACAO_HIDRAULICA_USINA</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">volume_turbinado</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de volume turbinado por usina</span>
+<span class="sd">        para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VOLUME_TURBINADO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">volume_vertido</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de volume vertido por usina</span>
+<span class="sd">        para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VOLUME_VERTIDO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_geracao_hidraulica_minima_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação de geração hidráulica mínima</span>
+<span class="sd">        por usina para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_GERACAO_HIDRAULICA_MINIMA_USINA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">enchimento_volume_morto_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de enchimento de volume morto</span>
+<span class="sd">        por usina para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">ENCHIMENTO_VOLUME_MORTO_USINA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_defluencia_minima</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação de restrições de</span>
+<span class="sd">        defluência mínima por usina para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_DEFLUENCIA_MINIMA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">volume_desvio_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de volume de desvio</span>
+<span class="sd">        por usina para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VOLUME_DESVIO_USINA</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">volume_desvio_positivo_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de volume de desvio positivo</span>
+<span class="sd">        por usina para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VOLUME_DESVIO_POSITIVO_USINA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">volume_desvio_negativo_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de volume de desvio negativo</span>
+<span class="sd">        por usina para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VOLUME_DESVIO_NEGATIVO_USINA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_fpha</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação de restrições da</span>
+<span class="sd">        FPHA por usina para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_FPHA</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">vazao_afluente</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de vazão afluente</span>
+<span class="sd">        por usina para cada série, em m3/s.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VAZAO_AFLUENTE</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">vazao_incremental</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de vazão incremental</span>
+<span class="sd">        por usina para cada série, em m3/s.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VAZAO_INCREMENTAL</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">volume_armazenado_percentual_final</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de volume armazenado final</span>
+<span class="sd">        por usina para cada série, em % do volume máximo.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VOLUME_ARMAZENADO_PERCENTUAL_FINAL</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">custo_violacao_energia_vazao_minima</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de custo de violação das restrições</span>
+<span class="sd">        de energia da vazão mínima</span>
+<span class="sd">        para cada série, em 10^3 R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">CUSTO_VIOLACAO_ENERGIA_VAZAO_MINIMA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">custo_energia_afluente_controlavel_desvio</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de custo da violação da meta de</span>
+<span class="sd">        desvio da energia afluente controlável</span>
+<span class="sd">        para cada série, em 10^3 R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">CUSTO_ENERGIA_AFLUENTE_CONTROLAVEL_DESVIO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">custo_energia_afluente_fio_desvio</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de custo da violação da meta de</span>
+<span class="sd">        desvio da energia afluente fio</span>
+<span class="sd">        para cada série, em 10^3 R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">CUSTO_ENERGIA_AFLUENTE_FIO_DESVIO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">custo_violacao_geracao_hidraulica_minima</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de custo da violação da geração</span>
+<span class="sd">        hidráulica mínima</span>
+<span class="sd">        para cada série, em 10^3 R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">CUSTO_VIOLACAO_GERACAO_HIDRAULICA_MINIMA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">geracao_eolica</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de geração eólica</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - pee (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">GERACAO_EOLICA</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">velocidade_vento</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de velocidade do vento</span>
+<span class="sd">        para cada série, em m/s.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - pee (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VELOCIDADE_VENTO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_funcao_producao_eolica</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação da função de produção</span>
+<span class="sd">        eólica para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - pee (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_FUNCAO_PRODUCAO_EOLICA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_defluencia_maxima</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação de restrições de</span>
+<span class="sd">        defluência máxima para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_DEFLUENCIA_MAXIMA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_turbinamento_maximo</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação de restrições de</span>
+<span class="sd">        turbinamento máximo para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_TURBINAMENTO_MAXIMO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_turbinamento_minimo</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação de restrições de</span>
+<span class="sd">        turbinamento mínimo para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_TURBINAMENTO_MINIMO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_lpp_turbinamento_maximo</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação de restrições LPP de</span>
+<span class="sd">        turbinamento máximo para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_LPP_TURBINAMENTO_MAXIMO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_lpp_defluencia_maxima</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação de restrições LPP de</span>
+<span class="sd">        defluência máxima para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_LPP_DEFLUENCIA_MAXIMA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_lpp_turbinamento_maximo_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação de restrições LPP de</span>
+<span class="sd">        turbinamento máximo por usina para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_LPP_TURBINAMENTO_MAXIMO_USINA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_lpp_defluencia_maxima_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação de restrições LPP de</span>
+<span class="sd">        defluência máxima por usina para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_LPP_DEFLUENCIA_MAXIMA_USINA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">rhs_lpp_turbinamento_maximo</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores do RHS de restrições LPP de</span>
+<span class="sd">        turbinamento máximo para cada série, em 10^3 R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">RHS_LPP_TURBINAMENTO_MAXIMO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">rhs_lpp_defluencia_maxima</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores do RHS de restrições LPP de</span>
+<span class="sd">        defluência máxima para cada série, em 10^3 R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - ree (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">RHS_LPP_DEFLUENCIA_MAXIMA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">rhs_lpp_turbinamento_maximo_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores do RHS de restrições LPP de</span>
+<span class="sd">        turbinamento máximo por usina para cada série, em 10^3 R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">RHS_LPP_TURBINAMENTO_MAXIMO_USINA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">rhs_lpp_defluencia_maxima_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores do RHS de restrições LPP de</span>
+<span class="sd">        defluência máxima por usina para cada série, em 10^3 R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">RHS_LPP_DEFLUENCIA_MAXIMA_USINA</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">violacao_restricoes_eletricas_especiais</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de violação de</span>
+<span class="sd">        restrições elétricas especiais para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - restricao (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VIOLACAO_RESTRICOES_ELETRICAS_ESPECIAIS</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">custo_restricoes_eletricas_especiais</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de custo de violação de</span>
+<span class="sd">        restrições elétricas especiais para cada série, em 10^3 R$.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - restricao (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">CUSTO_RESTRICOES_ELETRICAS_ESPECIAIS</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">volume_armazenado_absoluto_inicial</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores de volume armazenado inicial</span>
+<span class="sd">        por usina para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VOLUME_ARMAZENADO_ABSOLUTO_INICIAL</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">valor_agua_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os valores da água (multiplicadores duais</span>
+<span class="sd">        da restrição de balanço hídrico) por usina para cada série,</span>
+<span class="sd">        em R$/hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VALOR_AGUA_USINA</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">volume_evaporado</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os volumes evaporados por usina para cada série,</span>
+<span class="sd">        em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VOLUME_EVAPORADO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">volume_bombeado</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os volumes bombeados por estação de bombeamento</span>
+<span class="sd">        para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - estacao (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span><span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VOLUME_BOMBEADO</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">consumo_energia_estacao_bombeamento</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os consumos de energia por estação de bombeamento</span>
+<span class="sd">        para cada série, em MWmes.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - estacao (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">CONSUMO_ENERGIA_ESTACAO_BOMBEAMENTO</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">volume_canal_desvio_usina</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        A tabela com os volumes de devio por canal de desvio</span>
+<span class="sd">        para cada série, em hm3.</span>
+
+<span class="sd">        - estagio (`int`)</span>
+<span class="sd">        - cenario (`int`)</span>
+<span class="sd">        - usina (`str`)</span>
+<span class="sd">        - patamar (`int`)</span>
+<span class="sd">        - valor (`float`)</span>
+
+<span class="sd">        :return: A tabela como um DataFrame.</span>
+<span class="sd">        :rtype: pd.DataFrame</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dados_variavel</span><span class="p">(</span>
+            <span class="n">VariavelOperacao</span><span class="o">.</span><span class="n">VOLUME_CANAL_DESVIO_USINA</span>
+        <span class="p">)</span></div>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, Rogerio Alves.</p>
+  </div>
+
+  Compilado com <a href="https://www.sphinx-doc.org/">Sphinx</a> usando um
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornecido por <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
